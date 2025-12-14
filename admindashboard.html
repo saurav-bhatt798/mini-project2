@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Event Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--light-gray);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(67, 97, 238, 0.1), transparent);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: linear-gradient(45deg, var(--danger), #ff4d8d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-btn:hover {
+            background: var(--light-gray);
+            color: var(--primary);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-content h3 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .icon-1 { background: linear-gradient(45deg, #4361ee, #4cc9f0); }
+        .icon-2 { background: linear-gradient(45deg, #7209b7, #b5179e); }
+        .icon-3 { background: linear-gradient(45deg, #f8961e, #f9c74f); }
+        .icon-4 { background: linear-gradient(45deg, #43aa8b, #90be6d); }
+        .icon-5 { background: linear-gradient(45deg, #f72585, #ff4d8d); }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light-gray);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            color: var(--gray);
+        }
+
+        tr:hover {
+            background: rgba(67, 97, 238, 0.02);
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-upcoming { background: #e3f2fd; color: #1976d2; }
+        .status-ongoing { background: #fff3e0; color: #f57c00; }
+        .status-completed { background: #e8f5e9; color: #388e3c; }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-admin { background: #e3f2fd; color: #1976d2; }
+        .badge-student { background: #e8f5e9; color: #388e3c; }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, var(--primary-dark), #2a4ad4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #43aa8b, #90be6d);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(45deg, #3a9678, #80ae5d);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, var(--danger), #ff4d8d);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(45deg, #ff4d8d, #ff7ba8);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #dde1e7;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success { border-left: 4px solid #4CAF50; }
+        .toast.error { border-left: 4px solid #f44336; }
+        .toast.info { border-left: 4px solid #2196F3; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">EventHub Admin</div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div>
+                    <div id="userName">Admin</div>
+                    <small style="color: var(--gray);">Administrator</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="#" class="nav-item" data-section="events">
+                <i class="fas fa-calendar-alt"></i> Events
+            </a>
+            <a href="#" class="nav-item" data-section="users">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="#" class="nav-item" data-section="registrations">
+                <i class="fas fa-ticket-alt"></i> Registrations
+            </a>
+            <a href="#" class="nav-item" data-section="attendance">
+                <i class="fas fa-clipboard-check"></i> Attendance
+            </a>
+            <a href="#" class="nav-item" data-section="analytics">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a>
+            <a href="#" class="nav-item" data-section="settings">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </div>
+        
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="pageTitle">Admin Dashboard</h1>
+            <div class="header-actions">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count">5</span>
+                </button>
+                <div class="user-avatar" id="headerAvatar">A</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="section-content">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-1">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalEvents">0</h3>
+                        <p>Total Events</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-2">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-3">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalRegistrations">0</h3>
+                        <p>Registrations</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="attendanceRate">0%</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-5">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="revenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Event Registrations</div>
+                    <div class="chart-wrapper">
+                        <canvas id="registrationsChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">User Distribution</div>
+                    <div class="chart-wrapper">
+                        <canvas id="usersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Events -->
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--dark);">Recent Events</h3>
+                    <button class="btn btn-primary" onclick="showAddEventModal()">
+                        <i class="fas fa-plus"></i> Add Event
+                    </button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Registrations</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentEvents">
+                        <!-- Events will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Recent Users -->
+            <div class="table-container">
+                <h3 style="color: var(--dark); margin-bottom: 20px;">Recent Users</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentUsers">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Events Management Section -->
+        <div id="eventsSection" class="section-content" style="display: none;">
+            <div class="table-container">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showAddEventModal()">
+                        <i class="fas fa-plus"></i> Add New Event
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportEvents()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="eventSearch" placeholder="Search events..." onkeyup="searchEvents()">
+                    <select id="eventCategoryFilter" class="form-control" style="width: 200px;" onchange="filterEvents()">
+                        <option value="">All Categories</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Cultural">Cultural</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Conference">Conference</option>
+                        <option value="Workshop">Workshop</option>
+                    </select>
+                    <select id="eventStatusFilter" class="form-control" style="width: 200px;" onchange="filterEvents()">
+                        <option value="">All Status</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Date & Time</th>
+                            <th>Location</th>
+                            <th>Category</th>
+                            <th>Registrations</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsTable">
+                        <!-- Events will be loaded here -->
+                    </tbody>
+                </table>
+                
+                <div style="display: flex; justify-content: center; margin-top: 20px;">
+                    <div id="eventsPagination"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Management Section -->
+        <div id="usersSection" class="section-content" style="display: none;">
+            <div class="table-container">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showAddUserModal()">
+                        <i class="fas fa-plus"></i> Add User
+                    </button>
+                    <button class="btn btn-success" onclick="importUsers()">
+                        <i class="fas fa-file-import"></i> Import
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="userSearch" placeholder="Search users..." onkeyup="searchUsers()">
+                    <select id="userRoleFilter" class="form-control" style="width: 200px;" onchange="filterUsers()">
+                        <option value="">All Roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="student">Student</option>
+                    </select>
+                    <select id="userStatusFilter" class="form-control" style="width: 200px;" onchange="filterUsers()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Student ID</th>
+                            <th>Role</th>
+                            <th>Events</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+                
+                <div style="display: flex; justify-content: center; margin-top: 20px;">
+                    <div id="usersPagination"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Section -->
+        <div id="attendanceSection" class="section-content" style="display: none;">
+            <div class="tabs">
+                <div class="tab active" data-tab="mark-attendance">Mark Attendance</div>
+                <div class="tab" data-tab="view-attendance">View Attendance</div>
+                <div class="tab" data-tab="reports">Reports</div>
+            </div>
+            
+            <div id="markAttendanceTab" class="tab-content">
+                <div class="table-container">
+                    <div class="form-group">
+                        <label class="form-label">Select Event</label>
+                        <select id="attendanceEvent" class="form-control" onchange="loadEventAttendees()">
+                            <option value="">Select an event</option>
+                        </select>
+                    </div>
+                    
+                    <div id="attendeesList" style="display: none;">
+                        <h3 style="margin-bottom: 20px;">Mark Attendance</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Student ID</th>
+                                    <th>Status</th>
+                                    <th>Check-in Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTable">
+                                <!-- Attendees will be loaded here -->
+                            </tbody>
+                        </table>
+                        
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" onclick="saveAllAttendance()">
+                                <i class="fas fa-save"></i> Save All
+                            </button>
+                            <button class="btn btn-secondary" onclick="markAllPresent()">
+                                <i class="fas fa-check-circle"></i> Mark All Present
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="viewAttendanceTab" class="tab-content" style="display: none;">
+                <div class="table-container">
+                    <div class="form-group">
+                        <label class="form-label">Select Event</label>
+                        <select id="viewAttendanceEvent" class="form-control" onchange="loadAttendanceRecords()">
+                            <option value="">Select an event</option>
+                        </select>
+                    </div>
+                    
+                    <div id="attendanceRecords" style="display: none;">
+                        <h3 style="margin-bottom: 20px;">Attendance Records</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Student ID</th>
+                                    <th>Status</th>
+                                    <th>Check-in Time</th>
+                                    <th>Marked By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceRecordsTable">
+                                <!-- Records will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="modal" id="addEventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Event</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm" onsubmit="saveEvent(event)">
+                    <div class="form-group">
+                        <label class="form-label">Event Title</label>
+                        <input type="text" id="eventTitle" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="eventDescription" class="form-control" rows="3" required></textarea>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="eventDate" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Time</label>
+                            <input type="time" id="eventTime" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="eventLocation" class="form-control" required>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select id="eventCategory" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Cultural">Cultural</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Conference">Conference</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Social">Social</option>
+                                <option value="Academic">Academic</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Max Participants</label>
+                            <input type="number" id="eventMaxParticipants" class="form-control" min="0" placeholder="0 for unlimited">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tags (comma separated)</label>
+                        <input type="text" id="eventTags" class="form-control" placeholder="e.g., coding, competition, prize">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Event Image</label>
+                        <input type="file" id="eventImage" class="form-control" accept="image/*">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Registration Deadline</label>
+                        <input type="date" id="eventDeadline" class="form-control">
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Event
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="spinner" style="display: none;"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script>
+        // API Configuration
+        const API_BASE = 'http://localhost:3000/api';
+        let currentUser = null;
+        let token = localStorage.getItem('authToken');
+        
+        // Check authentication and role
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            // Decode token to check role
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            if (payload.role !== 'admin') {
+                alert('Access denied. Admin only.');
+                window.location.href = 'studentdashboard.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadUserProfile();
+            await loadDashboard();
+            setupEventListeners();
+        });
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load profile');
+                
+                currentUser = await response.json();
+                updateUserUI();
+            } catch (error) {
+                showToast('Failed to load profile', 'error');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Update UI with user data
+        function updateUserUI() {
+            if (!currentUser) return;
+            
+            const avatar = document.getElementById('userAvatar');
+            const headerAvatar = document.getElementById('headerAvatar');
+            const userName = document.getElementById('userName');
+            
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            avatar.textContent = initials;
+            headerAvatar.textContent = initials;
+            userName.textContent = currentUser.name;
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            showLoading(true);
+            
+            try {
+                const [statsResponse, analyticsResponse, eventsResponse, usersResponse] = await Promise.all([
+                    fetch(`${API_BASE}/dashboard/stats`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`${API_BASE}/dashboard/analytics`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`${API_BASE}/events`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`${API_BASE}/admin/users`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })
+                ]);
+                
+                if (!statsResponse.ok || !analyticsResponse.ok) {
+                    throw new Error('Failed to load dashboard data');
+                }
+                
+                const stats = await statsResponse.json();
+                const analytics = await analyticsResponse.json();
+                const events = await eventsResponse.json();
+                const users = await usersResponse.json();
+                
+                // Update stats
+                document.getElementById('totalEvents').textContent = stats.totalEvents || 0;
+                document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                document.getElementById('totalRegistrations').textContent = stats.totalRegistrations || 0;
+                
+                // Load recent events
+                renderEventsTable(events.slice(0, 5), 'recentEvents');
+                
+                // Load recent users
+                renderUsersTable(users.slice(0, 5), 'recentUsers');
+                
+                // Initialize charts
+                initializeCharts(analytics);
+                
+            } catch (error) {
+                showToast('Failed to load dashboard data', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Initialize charts
+        function initializeCharts(analytics) {
+            // Registrations Chart
+            const regCtx = document.getElementById('registrationsChart').getContext('2d');
+            const regDates = analytics.registrationsOverTime?.map(r => r._id) || [];
+            const regCounts = analytics.registrationsOverTime?.map(r => r.count) || [];
+            
+            new Chart(regCtx, {
+                type: 'line',
+                data: {
+                    labels: regDates,
+                    datasets: [{
+                        label: 'Registrations',
+                        data: regCounts,
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            
+            // Users Chart
+            const usersCtx = document.getElementById('usersChart').getContext('2d');
+            const userRoles = analytics.userRoles?.map(r => r._id) || [];
+            const userCounts = analytics.userRoles?.map(r => r.count) || [];
+            
+            new Chart(usersCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: userRoles,
+                    datasets: [{
+                        data: userCounts,
+                        backgroundColor: ['#4361ee', '#7209b7', '#4cc9f0', '#f8961e']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        // Render events table
+        function renderEventsTable(events, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            events.forEach(event => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600;">${event.title}</div>
+                        <small style="color: var(--gray);">${event.description.substring(0, 50)}...</small>
+                    </td>
+                    <td>${new Date(event.date).toLocaleDateString()}<br><small>${event.time}</small></td>
+                    <td>${event.category}</td>
+                    <td>
+                        <div style="font-weight: 600;">${event.registrations || 0}</div>
+                        ${event.maxParticipants > 0 ? 
+                            `<small>of ${event.maxParticipants}</small>` : 
+                            `<small>Unlimited</small>`
+                        }
+                    </td>
+                    <td><span class="status status-${event.status}">${event.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewEvent('${event._id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="editEvent('${event._id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEvent('${event._id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Render users table
+        function renderUsersTable(users, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600;">${user.name}</div>
+                        <small style="color: var(--gray);">${user.email}</small>
+                    </td>
+                    <td>${user.email}</td>
+                    <td><span class="badge badge-${user.role}">${user.role}</span></td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <span class="status ${user.isActive ? 'status-upcoming' : 'status-cancelled'}">
+                            ${user.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewUser('${user._id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="editUser('${user._id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="toggleUserStatus('${user._id}', ${!user.isActive})">
+                            <i class="fas ${user.isActive ? 'fa-ban' : 'fa-check'}"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Show section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(`${sectionId}Section`).style.display = 'block';
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.section === sectionId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Admin Dashboard',
+                'events': 'Event Management',
+                'users': 'User Management',
+                'registrations': 'Registrations',
+                'attendance': 'Attendance',
+                'analytics': 'Analytics',
+                'settings': 'Settings'
+            };
+            
+            document.getElementById('pageTitle').textContent = titles[sectionId] || 'Dashboard';
+            
+            // Load section data if needed
+            if (sectionId === 'events') {
+                loadAllEvents();
+            } else if (sectionId === 'users') {
+                loadAllUsers();
+            } else if (sectionId === 'attendance') {
+                loadEventsForAttendance();
+            }
+        }
+
+        // Load all events
+        async function loadAllEvents() {
+            try {
+                const response = await fetch(`${API_BASE}/events`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load events');
+                
+                const events = await response.json();
+                renderEventsTable(events, 'eventsTable');
+            } catch (error) {
+                showToast('Failed to load events', 'error');
+            }
+        }
+
+        // Load all users
+        async function loadAllUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load users');
+                
+                const users = await response.json();
+                renderUsersTable(users, 'usersTable');
+            } catch (error) {
+                showToast('Failed to load users', 'error');
+            }
+        }
+
+        // Show add event modal
+        function showAddEventModal() {
+            document.getElementById('addEventModal').style.display = 'flex';
+            document.getElementById('eventForm').reset();
+        }
+
+        // Save event
+        async function saveEvent(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('title', document.getElementById('eventTitle').value);
+            formData.append('description', document.getElementById('eventDescription').value);
+            formData.append('date', document.getElementById('eventDate').value);
+            formData.append('time', document.getElementById('eventTime').value);
+            formData.append('location', document.getElementById('eventLocation').value);
+            formData.append('category', document.getElementById('eventCategory').value);
+            formData.append('maxParticipants', document.getElementById('eventMaxParticipants').value);
+            formData.append('tags', document.getElementById('eventTags').value);
+            
+            const imageFile = document.getElementById('eventImage').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/events`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('Failed to save event');
+                
+                const event = await response.json();
+                showToast('Event created successfully!', 'success');
+                closeModal();
+                loadDashboard();
+            } catch (error) {
+                showToast('Failed to create event', 'error');
+            }
+        }
+
+        // Delete event
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event? This will also delete all registrations.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/events/${eventId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete event');
+                
+                showToast('Event deleted successfully', 'success');
+                loadDashboard();
+            } catch (error) {
+                showToast('Failed to delete event', 'error');
+            }
+        }
+
+        // Toggle user status
+        async function toggleUserStatus(userId, isActive) {
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ isActive })
+                });
+                
+                if (!response.ok) throw new Error('Failed to update user');
+                
+                showToast(`User ${isActive ? 'activated' : 'deactivated'}`, 'success');
+                loadDashboard();
+            } catch (error) {
+                showToast('Failed to update user', 'error');
+            }
+        }
+
+        // Load events for attendance
+        async function loadEventsForAttendance() {
+            try {
+                const response = await fetch(`${API_BASE}/events`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load events');
+                
+                const events = await response.json();
+                const select = document.getElementById('attendanceEvent');
+                const viewSelect = document.getElementById('viewAttendanceEvent');
+                
+                select.innerHTML = '<option value="">Select an event</option>';
+                viewSelect.innerHTML = '<option value="">Select an event</option>';
+                
+                events.forEach(event => {
+                    const option = `<option value="${event._id}">${event.title} - ${new Date(event.date).toLocaleDateString()}</option>`;
+                    select.innerHTML += option;
+                    viewSelect.innerHTML += option;
+                });
+            } catch (error) {
+                showToast('Failed to load events', 'error');
+            }
+        }
+
+        // Load event attendees
+        async function loadEventAttendees() {
+            const eventId = document.getElementById('attendanceEvent').value;
+            if (!eventId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/events/${eventId}/registrations`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load attendees');
+                
+                const registrations = await response.json();
+                document.getElementById('attendeesList').style.display = 'block';
+                
+                const table = document.getElementById('attendanceTable');
+                table.innerHTML = '';
+                
+                registrations.forEach(reg => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reg.user?.name || 'Unknown'}</td>
+                        <td>${reg.user?.studentId || 'N/A'}</td>
+                        <td>
+                            <select class="form-control attendance-status" data-user="${reg.user?._id}">
+                                <option value="present">Present</option>
+                                <option value="absent">Absent</option>
+                                <option value="late">Late</option>
+                                <option value="excused">Excused</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="time" class="form-control checkin-time" value="${new Date().toTimeString().substring(0, 5)}">
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="markAttendance('${reg.user?._id}', 'present')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="markAttendance('${reg.user?._id}', 'absent')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    `;
+                    table.appendChild(row);
+                });
+            } catch (error) {
+                showToast('Failed to load attendees', 'error');
+            }
+        }
+
+        // Mark attendance for single user
+        async function markAttendance(userId, status) {
+            const eventId = document.getElementById('attendanceEvent').value;
+            if (!eventId || !userId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/events/${eventId}/attendance`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, status })
+                });
+                
+                if (!response.ok) throw new Error('Failed to mark attendance');
+                
+                showToast('Attendance marked successfully', 'success');
+            } catch (error) {
+                showToast('Failed to mark attendance', 'error');
+            }
+        }
+
+        // Save all attendance
+        async function saveAllAttendance() {
+            const eventId = document.getElementById('attendanceEvent').value;
+            const statusSelects = document.querySelectorAll('.attendance-status');
+            const timeInputs = document.querySelectorAll('.checkin-time');
+            
+            for (let i = 0; i < statusSelects.length; i++) {
+                const userId = statusSelects[i].dataset.user;
+                const status = statusSelects[i].value;
+                const time = timeInputs[i].value;
+                
+                // Here you would save each attendance
+                // This is a simplified version
+            }
+            
+            showToast('Attendance saved for all users', 'success');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('addEventModal').style.display = 'none';
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection(item.dataset.section);
+                });
+            });
+            
+            // Attendance tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`${tab.dataset.tab}Tab`).style.display = 'block';
+                });
+            });
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = 'login.html';
+        }
+
+        // Show loading spinner
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'flex';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

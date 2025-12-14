@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>College Event Manager — Landing</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Lexend:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Spline viewer -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.6/build/spline-viewer.js"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --glass-100: rgba(255,255,255,0.06);
+      --glass-200: rgba(255,255,255,0.04);
+      --accent-1: linear-gradient(135deg,#6dd3ff 0%,#7b61ff 50%,#ff4ecb 100%);
+      --muted: #9aa3c7;
+      --card-radius: 16px;
+      color-scheme: dark;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    html,body{height:100%;margin:0;background:var(--bg);}
+    *{box-sizing:border-box}
+
+    /* Layout */
+    .wrap{min-height:100vh;display:flex;flex-direction:column}
+    header{
+      position:fixed;left:0;right:0;top:18px;z-index:60;display:flex;justify-content:center;pointer-events:none
+    }
+    .nav{
+      width:min(1200px,94%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));backdrop-filter: blur(8px);pointer-events:auto;border:1px solid rgba(255,255,255,0.04);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+    .brand h1{font-family:'Lexend', Inter; font-size:18px;margin:0;color:white;letter-spacing:0.6px}
+
+    nav a{color:rgba(255,255,255,0.85);text-decoration:none;margin:0 8px;font-weight:600}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .btn-ghost{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;font-weight:600}
+    .btn-primary{padding:10px 16px;border-radius:12px;background:var(--accent-1);font-weight:700;color:#081226;border:none;box-shadow:0 6px 30px rgba(124,85,255,0.18)}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 520px;align-items:center;gap:28px; width:min(1200px,94%);margin:120px auto 60px;position:relative;z-index:20}
+
+    .hero-left{padding:28px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.03)}
+    .eyebrow{display:inline-block;padding:8px 12px;border-radius:999px;background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));color:var(--muted);font-weight:700;margin-bottom:18px}
+    .headline{font-size:44px;line-height:1.02;margin:0 0 12px;color:white;font-weight:800}
+    .lead{color:var(--muted);margin-bottom:18px;font-size:16px}
+    .cta-row{display:flex;gap:12px;align-items:center}
+
+    /* Feature chips */
+    .features{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .chip{padding:8px 12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);font-weight:600}
+
+    /* Right column (spline) */
+    .hero-right{position:relative;height:630px;border-radius:20px;overflow:hidden}
+    spline-viewer{width:100%;height:100%;display:block}
+
+    /* Overlays */
+    .glass-panel{position:absolute;left:18px;bottom:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.04);display:flex;gap:12px;align-items:center}
+    .stat{font-weight:800;color:white}
+    .stat-label{font-size:12px;color:var(--muted)}
+
+    /* Sections */
+    section{width:min(1200px,94%);margin:40px auto;padding:36px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.01));border:1px solid rgba(255,255,255,0.02)}
+    .section-title{font-size:20px;margin:0 0 6px;color:white;font-weight:800}
+    .section-sub{color:var(--muted);margin:0 0 18px}
+
+    .events-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .event-card{border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column}
+    .event-img{position:relative;height:150px}
+    .event-img img{width:100%;height:100%;object-fit:cover}
+    .event-content{padding:12px}
+    .event-date,.event-location{color:var(--muted);font-size:13px;margin:6px 0}
+    .event-desc{color:rgba(255,255,255,0.9);font-size:14px}
+    .event-btn{margin-top:12px;padding:8px 12px;border-radius:8px;border:none;background:var(--accent-1);font-weight:700}
+
+    /* Team */
+    .team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+    .team-member{padding:12px;border-radius:12px;text-align:center}
+    .member-img img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+    .member-role{color:var(--muted);font-size:13px}
+
+    /* Contact */
+    .contact-content{display:grid;grid-template-columns:1fr 380px;gap:20px}
+    .contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:white}
+    .submit-btn{padding:12px;border-radius:10px;border:none;background:var(--accent-1);font-weight:700}
+
+    footer{margin-top:40px;padding:24px;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .hero-right{height:420px}
+      .contact-content{grid-template-columns:1fr}
+      header{top:12px}
+    }
+
+    @media (max-width:520px){
+      .headline{font-size:28px}
+    }
+
+    /* Subtle animated neon outline for hero headline */
+    .headline-gradient{
+      background:linear-gradient(90deg,#6dd3ff,#7b61ff,#ff4ecb);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      background-size:200% 200%;
+      animation: gradientShift 6s linear infinite;
+      display:inline-block
+    }
+    @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <div class="nav" role="navigation" aria-label="Main">
+        <div class="brand">
+          <img src="logo.png" alt="College Logo" onerror="this.style.display='none'">
+          <div>
+            <h1>College Event Manager</h1>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">Events • Hackathons • Culture • Sports</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px">
+          <nav style="display:flex;gap:8px;align-items:center">
+            <a href="#events">Events</a>
+            <a href="#team">Team</a>
+            <a href="#contact">Contact</a>
+          </nav>
+
+          <div class="nav-right">
+            <button class="btn-ghost" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact</button>
+            <button class="btn-primary" onclick="window.location.href='login.html'">Register</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <main style="flex:1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-left">
+          <span class="eyebrow">Campus Events • 2025</span>
+          <h2 id="hero-title" class="headline">Showcase your ideas — <span class="headline-gradient">Bring them to life</span></h2>
+          <p class="lead">Powered by a world-class student team and immersive 3D experiences. Organize, promote and execute unforgettable events with one platform.</p>
+
+          <div class="features">
+            <div class="chip">Spline 3D Hero</div>
+            <div class="chip">Live Registration</div>
+            <div class="chip">Ticketing & Check-in</div>
+            <div class="chip">Workshops & Mentors</div>
+          </div>
+
+          <div style="margin-top:18px" class="cta-row">
+            <button class="btn-primary" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">Explore Events</button>
+            <button class="btn-ghost" onclick="openProposal()">Propose an Event</button>
+          </div>
+
+          <div style="margin-top:18px;color:var(--muted);font-size:13px">Trusted by 50+ student clubs — <strong style="color:#fff">75k+</strong> attendees</div>
+        </div>
+
+        <div class="hero-right" aria-hidden="false">
+          <!-- Spline viewer: replace URL with your scene if needed -->
+          <spline-viewer id="spline" url="https://prod.spline.design/KxKzhOFJcMSSrjwu/scene.splinecode" loading="lazy"></spline-viewer>
+
+          <!-- Small glass stats overlay -->
+          <div class="glass-panel" style="right:18px;bottom:18px">
+            <div>
+              <div class="stat">28k+</div>
+              <div class="stat-label">Tickets Sold</div>
+            </div>
+            <div style="width:1px;height:36px;background:rgba(255,255,255,0.03);margin:0 12px"></div>
+            <div>
+              <div class="stat">120+</div>
+              <div class="stat-label">Events Hosted</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Events -->
+      <section id="events">
+        <h3 class="section-title">Upcoming Events</h3>
+        <p class="section-sub">Join the most electrifying events on campus — hackathons, cultural nights, sports, and more.</p>
+
+        <div class="events-grid">
+          <!-- card 1 -->
+          <article class="event-card" tabindex="0">
+            <div class="event-img"><img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=60" alt="Hackathon"></div>
+            <div class="event-content">
+              <h4>Annual Hackathon 2025</h4>
+              <div class="event-date"><i class="far fa-calendar"></i> Oct 25–27, 2025</div>
+              <div class="event-location"><i class="fas fa-map-marker-alt"></i> GEHU New Block</div>
+              <p class="event-desc">28-hour coding marathon solving real-world problems with mentorship and prizes.</p>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="event-btn" onclick="window.location.href='login.html'">Register</button><button class="btn-ghost">Details</button></div>
+            </div>
+          </article>
+
+          <!-- card 2 -->
+          <article class="event-card" tabindex="0">
+            <div class="event-img"><img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=60" alt="Cultural Fest"></div>
+            <div class="event-content">
+              <h4>Cultural Fest</h4>
+              <div class="event-date"><i class="far fa-calendar"></i> Nov 15–17, 2025</div>
+              <div class="event-location"><i class="fas fa-map-marker-alt"></i> Main Campus Grounds</div>
+              <p class="event-desc">Celebrate music, dance and food from across the world.</p>
+              <div style="margin-top:8px;display:flex;gap:8px"><button class="event-btn">Learn More</button><button class="btn-ghost">Lineup</button></div>
+            </div>
+          </article>
+
+          <!-- card 3 -->
+          <article class="event-card" tabindex="0">
+            <div class="event-img"><img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=60" alt="Sports Tournament"></div>
+            <div class="event-content">
+              <h4>Sports Week</h4>
+              <div class="event-date"><i class="far fa-calendar"></i> Dec 5–8, 2025</div>
+              <div class="event-location"><i class="fas fa-map-marker-alt"></i> University Stadium</div>
+              <p class="event-desc">Inter-college competitions and athletic championships.</p>
+              <div style="margin-top:8px;display:flex;gap:8px"><button class="event-btn">Join Team</button><button class="btn-ghost">Rules</button></div>
+            </div>
+          </article>
+
+          <!-- card 4 -->
+          <article class="event-card" tabindex="0">
+            <div class="event-img"><img src="https://images.unsplash.com/photo-1581092779005-1f7d5f8e2b3a?auto=format&fit=crop&w=800&q=60" alt="Tech Summit"></div>
+            <div class="event-content">
+              <h4>Future Tech Summit</h4>
+              <div class="event-date"><i class="far fa-calendar"></i> Jan 10–12, 2026</div>
+              <div class="event-location"><i class="fas fa-map-marker-alt"></i> Business Innovation Hub</div>
+              <p class="event-desc">Industry talks, AI workshops and career networking.</p>
+              <div style="margin-top:8px;display:flex;gap:8px"><button class="event-btn">Get Tickets</button><button class="btn-ghost">Speakers</button></div>
+            </div>
+          </article>
+        </div>
+
+      </section>
+
+      <!-- Team -->
+      <section id="team">
+        <h3 class="section-title">Our Team</h3>
+        <p class="section-sub">Students building unforgettable campus experiences.</p>
+        <div class="team-grid">
+          <div class="team-member">
+            <div class="member-img"><img src="saurav.jpg" alt="Saurav Bhatt (Lead)"></div>
+            <h4>Saurav Bhatt</h4>
+            <div class="member-role">Lead Developer</div>
+          </div>
+          <div class="team-member">
+            <div class="member-img"><img src="Neeraj.jpg" alt="Neeraj"></div>
+            <h4>Neeraj Aswal</h4>
+            <div class="member-role">Frontend</div>
+          </div>
+          <div class="team-member">
+            <div class="member-img"><img src="Ashish.jpg" alt="Ashish"></div>
+            <h4>Ashish Mehra</h4>
+            <div class="member-role">Backend</div>
+          </div>
+          <div class="team-member">
+            <div class="member-img"><img src="kavindra.jpg" alt="Kavindra"></div>
+            <h4>Kavindra Singh Rautela</h4>
+            <div class="member-role">Member</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact">
+        <h3 class="section-title">Contact Us</h3>
+        <p class="section-sub">Want help planning your event? Reach out — we respond fast.</p>
+        <div class="contact-content">
+          <div>
+            <h4 style="margin-top:0;color:white">Let's create something amazing</h4>
+            <p style="color:var(--muted)">Phone: +91 79798378979 • Email: events@college.edu</p>
+
+            <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+              <a class="btn-ghost" href="#">Volunteer</a>
+              <a class="btn-ghost" href="#">Sponsor</a>
+            </div>
+
+            <div style="margin-top:18px">
+              <h4 style="color:var(--muted);font-size:13px;margin-bottom:8px">Office Hours</h4>
+              <div style="color:white">Mon–Fri • 9:00 — 17:00</div>
+            </div>
+          </div>
+
+          <div class="contact-form">
+            <form id="contactForm">
+              <input type="text" placeholder="Full name" required />
+              <input type="email" placeholder="Email address" required style="margin-top:10px" />
+              <select style="margin-top:10px">
+                <option>Select Department</option>
+                <option>Technical</option>
+                <option>Cultural</option>
+                <option>Sports</option>
+              </select>
+              <textarea placeholder="Message" rows="5" style="margin-top:10px"></textarea>
+              <button class="submit-btn" style="margin-top:12px">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        © 2025 College Event Manager — Built with ❤️ · <a href="#">Privacy</a> · <a href="#">Terms</a>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // Smooth entrance animations with GSAP
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.from('.hero-left',{duration:1.2,x:-40,opacity:0,delay:0.1,ease:'power3.out'});
+    gsap.from('.hero-right',{duration:1.4,x:40,opacity:0,delay:0.2,ease:'power3.out'});
+
+    gsap.utils.toArray('.event-card').forEach((card,i)=>{
+      gsap.from(card,{y:24,opacity:0,duration:1,delay:0.2 + i*0.08,scrollTrigger:{trigger:card, start:'top 80%'}})
+    })
+
+    gsap.utils.toArray('.team-member').forEach((m,i)=>{
+      gsap.from(m,{y:14,opacity:0,duration:0.9,delay:0.1 + i*0.06,scrollTrigger:{trigger:m, start:'top 90%'}})
+    })
+
+    // Spline subtle parallax on mouse move
+    const spline = document.getElementById('spline');
+    if(spline){
+      // When the Spline iframe is ready, we can apply a lightweight parallax by rotating container
+      const container = spline.parentElement;
+      container.style.transition = 'transform 0.12s ease-out';
+      window.addEventListener('mousemove', (e)=>{
+        const x = (e.clientX - window.innerWidth/2) / (window.innerWidth/2);
+        const y = (e.clientY - window.innerHeight/2) / (window.innerHeight/2);
+        container.style.transform = `rotateX(${y*3}deg) rotateY(${x*6}deg)`;
+      })
+      window.addEventListener('mouseleave', ()=>container.style.transform = 'none');
+    }
+
+    // Lightweight contact form demo
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const btn = this.querySelector('.submit-btn');
+      btn.textContent = 'Sending...';
+      setTimeout(()=>{btn.textContent='Sent ✅';btn.disabled=true},900);
+    });
+
+    function openProposal(){
+      alert('Want to propose an event? Please fill Contact form or email events@college.edu');
+    }
+
+    // Accessibility: focus outlines for keyboard users
+    document.body.addEventListener('keyup', (e)=>{ if(e.key === 'Tab') document.documentElement.style.scrollBehavior='smooth' })
+  </script>
+</body>
+</html>
